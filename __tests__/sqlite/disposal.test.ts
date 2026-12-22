@@ -1,5 +1,9 @@
 import { defineTable } from "@handijitcom/data";
-import { createUndoStack, purgeRecord } from "@handijitcom/data/sqlite";
+import {
+  createUndoStack,
+  packJournal,
+  purgeRecord,
+} from "@handijitcom/data/sqlite";
 import { describe, expect, test, vi } from "vitest";
 
 import type {
@@ -856,6 +860,74 @@ describe("the engine's mistakes stop the record, whole", () => {
         { ...address(a), action: "owner", dispose: () => undefined },
       ])
     ).toContain("left a row");
+  });
+
+  test("journal values data has packed count as left behind", async () => {
+    const clinic = setup({
+      patient: {
+        records: ({ id }) => [
+          {
+            table: T.address,
+            ids: clinic.db
+              .prepare("SELECT id FROM party_address WHERE contact_id = ?")
+              .all(id)
+              .map((row) => row.id as string),
+            action: "owner",
+            dispose: (addressId, reason) => {
+              if (isWhole)
+                purgeRecord(clinic.data, {
+                  table: T.address,
+                  id: addressId,
+                  reason,
+                });
+              else
+                clinic.db
+                  .prepare("DELETE FROM party_address WHERE id = ?")
+                  .run(addressId);
+            },
+          },
+        ],
+      },
+    });
+    let isWhole = false;
+    const id = clinic.addPatient("Zeynep");
+    const addressId = clinic.insert("address", {
+      contact_id: id,
+      line: "Bahçe",
+    });
+    clinic.data.transaction(() => {
+      for (let count = 0; count < 2000; count += 1)
+        clinic.data.journal.event({
+          type: "test.filler",
+          table: "data_node",
+          rowId: String(count),
+        });
+    });
+    expect(
+      packJournal(clinic.db, clinic.data.transaction, {
+        before: "9999-01-01T00:00:00.000Z",
+        limit: 1,
+      })
+    ).toBe(1000);
+    const inJournal = () =>
+      clinic.db
+        .prepare("SELECT 1 FROM data_journal WHERE row_id = ?")
+        .get(addressId);
+    expect(inJournal()).toBeUndefined();
+    await expect(
+      clinic.service.disposal.execute(ask(id, "delete"))
+    ).rejects.toThrow("left a row");
+    isWhole = true;
+    await clinic.service.disposal.execute(ask(id, "delete"));
+    expect(clinic.count("party_address")).toBe(0);
+    expect(
+      clinic.data.journal
+        .read({ table: "party_address", rowId: addressId })
+        .filter(
+          ({ op, changes }) => op !== "purge" && !("$redacted" in changes)
+        )
+    ).toEqual([]);
+    expect(clinic.data.journal.verify().ok).toBe(true);
   });
 
   test("a row that appears meanwhile, or a key of several columns", async () => {

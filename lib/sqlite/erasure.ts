@@ -61,7 +61,7 @@ const removes = ({ action }: Work): boolean =>
 /** Every row a work claims: its own and the ones its owner takes along. */
 const claimsOf = (work: Work): Work["includes"] => [work, ...work.includes];
 
-const createErasure = ({ data, options, all, get, fail }: Context): Erasure => {
+const createErasure = ({ data, options, all, fail }: Context): Erasure => {
   const { db } = data;
 
   const present: Erasure["present"] = (table, ids) => {
@@ -256,19 +256,28 @@ const createErasure = ({ data, options, all, get, fail }: Context): Erasure => {
     }
   };
 
+  /** Whether the journal still holds values of the row, the entries data packed at rest included. */
+  const isJournaled = (table: string, rowId: string): boolean => {
+    for (let after = 0; ;) {
+      const page = data.journal.read({ table, rowId, after });
+      const last = page.at(-1);
+      if (last === undefined) return false;
+      if (
+        page.some(
+          ({ op, changes }) => op !== "purge" && !("$redacted" in changes)
+        )
+      )
+        return true;
+      after = last.seq;
+    }
+  };
+
   /** The owner's own destruction is taken at its word only once nothing of the row is left. */
   const checkGone = (work: Work): void => {
     for (const { table, ids } of claimsOf(work)) {
-      const list = JSON.stringify(ids);
       const left =
         present(table, ids).length > 0 ||
-        get(
-          `SELECT 1 FROM data_journal WHERE table_name = ? AND op <> 'purge'
-              AND row_id IN (SELECT value FROM json_each(?))
-              AND changes NOT LIKE '{"$redacted":%' LIMIT 1`,
-          table.name,
-          list
-        ) !== undefined;
+        ids.some((id) => isJournaled(table.name, id));
       if (left)
         throw new TypeError(
           `disposal: the owner of ${table.name} left a row or its journal values behind`

@@ -6,6 +6,13 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-12-22
+
+### Fixed
+
+- Journal entries that data 2.17 has packed count as left behind too: an owner's own destruction that
+  removes a row and forgets its journal values is refused however old the values are.
+
 ## [1.2.0] - 2026-12-22
 
 ### Added
