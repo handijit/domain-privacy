@@ -83,7 +83,11 @@ const PRIVACY_TEXTS = {
     no_rule:
       "Bu kaydın saklama süresi işlemiyor ya da kuralı yok; süre dolduğu gerekçesiyle imha edilemez.",
     unclaimed:
-      "Program bu kişiye bağlı {count} kaydı ({table}) nasıl imha edeceğini bilmiyor; imha yarım kalmasın diye durduruldu.",
+      "Program bu kayda bağlı {records} için imhayı henüz bilmiyor; yarım kalmasın diye imha başlamadı. Han Dijit'i arayın.",
+    /** One kind of the rows in `{records}`: "3 randevu". */
+    unclaimedRows: "{count} {name}",
+    /** The word of a table the program gave no name. */
+    unnamed: "kayıt",
   },
 };
 

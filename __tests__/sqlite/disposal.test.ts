@@ -399,21 +399,41 @@ describe("what holds a record back", () => {
   });
 
   test("a row nobody claimed stops it: foreign keys, plain and polymorphic references", () => {
-    const clinic = setup({ patient: { records: () => [] } });
+    const clinic = setup({
+      patient: { records: () => [] },
+      options: { tableNames: { clinic_visit: "muayene" } },
+    });
     const { id } = clinic.addFullPatient();
     clinic.addPatient("Çocuk", { guardian_id: id });
     const { holds } = clinic.service.disposal.plan({ subject: SUBJECT, id });
-    expect(holds.map(({ message }) => message.match(/\((\w+)\)/)?.[1])).toEqual(
-      expect.arrayContaining([
-        "party_address",
-        "clinic_visit",
-        "party_contact",
-        "sales_invoice",
-        "attachment_link",
-      ])
-    );
-    expect(holds.every(({ code }) => code === "unclaimed")).toBe(true);
-    expect(holds).toHaveLength(5);
+    expect(holds).toEqual([
+      {
+        code: "unclaimed",
+        until: null,
+        message: expect.stringMatching(/\d+ muayene/) as string,
+        tables: expect.arrayContaining([
+          "party_address",
+          "clinic_visit",
+          "party_contact",
+          "sales_invoice",
+          "attachment_link",
+        ]) as string[],
+      },
+    ]);
+    // The rest are counted together; no table is named to the user.
+    expect(holds[0]?.message).toMatch(/\d+ kayıt/);
+    expect(holds[0]?.message).not.toMatch(/_/);
+  });
+
+  test("a reason a person can act on is said without the rows it leaves behind", () => {
+    const clinic = setup({
+      patient: {
+        records: () => [],
+        holds: () => [{ code: "open_balance", values: { amount: "5 TL" } }],
+      },
+    });
+    const { id } = clinic.addFullPatient();
+    expect(codes(clinic, id)).toEqual(["open_balance"]);
   });
 
   test("a row kept although SQLite holds it to the deleted card stops it", () => {
@@ -789,7 +809,9 @@ describe("a record that is no person", () => {
     const { disposal } = createPrivacyService(clinic.data, {
       subjects: [{ type: SUBJECT, table: T.contact }],
     });
-    expect(disposal.plan({ subject: SUBJECT, id }).holds).toHaveLength(2);
+    expect(
+      disposal.plan({ subject: SUBJECT, id }).holds[0]?.tables
+    ).toHaveLength(2);
   });
 });
 

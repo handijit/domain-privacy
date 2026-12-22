@@ -229,15 +229,33 @@ const createDisposal = (
     const engine = cards
       .flatMap((id) => subject.holds?.({ id, method, today }) ?? [])
       .filter(({ until = null }) => until === null || until > today);
+    const holds = [...own, ...others, ...engine].map(toHold);
+    // Rows nobody claims are often what such a reason leaves out: it is said alone, and they are
+    // looked for once nothing else holds the record.
+    return holds.length > 0 ? holds : unclaimedHold(erasure.unclaimed(works));
+  };
+
+  /** One hold for every row nobody claims, told in the user's words. */
+  const unclaimedHold = (
+    found: readonly { readonly table: string; readonly count: number }[]
+  ): Hold[] => {
+    if (found.length === 0) return [];
+    const counts = new Map<string, number>();
+    for (const { table, count } of found) {
+      const name = options.tableNames?.[table] ?? texts.holds.unnamed;
+      counts.set(name, (counts.get(name) ?? 0) + count);
+    }
+    const records = [...counts]
+      .map(([name, count]) =>
+        fillText(texts.holds.unclaimedRows, { name, count })
+      )
+      .join(", ");
     return [
-      ...own,
-      ...others,
-      ...engine,
-      ...erasure.unclaimed(works).map(({ table, count }): HoldInput => ({
-        code: "unclaimed",
-        values: { table, count },
-      })),
-    ].map(toHold);
+      {
+        ...toHold({ code: "unclaimed", values: { records } }),
+        tables: found.map(({ table }) => table),
+      },
+    ];
   };
 
   /** The rows per table and action, as the plan and the record tell them. */

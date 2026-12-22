@@ -147,6 +147,8 @@ type Hold = {
   readonly message: string;
   /** The first day it no longer holds, when known. */
   readonly until: string | null;
+  /** `unclaimed`: the tables of the rows nobody claims, for the program's developer. */
+  readonly tables?: readonly string[];
 };
 
 /** What a disposal does to one table's rows. */

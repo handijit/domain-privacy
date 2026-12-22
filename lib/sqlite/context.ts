@@ -45,6 +45,11 @@ type PrivacyServiceOptions = {
    * polymorphic ones (`<x>_type`, `<x>_id`), are then looked for too before a record goes.
    */
   tables?: readonly TableDefinition[];
+  /**
+   * What the user calls the rows of a table, in the singular ("randevu", "ödeme"): a hold of rows
+   * nobody claims names them so. A table without a word is counted as "kayıt", never named.
+   */
+  tableNames?: Readonly<Record<string, string>>;
   /** The kind whose id is a consent's `contactId`; its consents go with it. Default `party.contact`. */
   personSubject?: string;
   /** Who may answer for a person; without it any answer is taken as given. */

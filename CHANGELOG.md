@@ -6,6 +6,18 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-22
+
+### Added
+
+- `tableNames`: what the user calls a table's rows, for the hold of rows nobody claims.
+
+### Fixed
+
+- The `unclaimed` hold named database tables to the user, one hold for each. It is one sentence in the
+  user's words now ("3 randevu, 2 kayıt"), its `tables` are for the developer, and it is not added to a
+  reason a person can act on.
+
 ## [1.1.0] - 2026-12-22
 
 ### Changed

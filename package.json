@@ -1,6 +1,6 @@
 {
   "name": "@handijitcom/domain-privacy",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "KVKK consent and destruction for Han Dijit programs: privacy notices and explicit consent texts published as dated revisions, every person's acknowledgement, consent, refusal and withdrawal with who answered for them, retention rules, and the real erasure of a person's records with what holds it back, what must be kept, a record without personal data and safe resumption.",
   "author": "Ahmet ilhan <ahmetilhan.dev@gmail.com>",
   "license": "MIT",

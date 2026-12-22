@@ -156,6 +156,9 @@ run.items[0]?.outcome; // "done"
   your own brings its `message`.
 - **`tables`.** The program's declarations: references without a foreign key and polymorphic pairs
   (`owner_type`, `owner_id`) are then looked for too. Leave none out.
+- **`tableNames`.** What the user calls a table's rows (`{ practice_visit: "muayene" }`): rows nobody
+  claims are told so ("3 muayene"), others as "kayıt"; the hold's `tables` names them for you. It is
+  said only when nothing else holds the record.
 - **`searchIndex`.** `remove` and `put` of the program's own index.
 - **`afterPurge`.** What lies outside the database: unused attachment files, a full copy of an
   encrypted file (`writeCopy` of engine-kit's `EngineWorld`). Awaited, and called again after a
@@ -220,7 +223,7 @@ run.items[0]?.outcome; // "done"
 | `disposal.start(input)`, `resume(runId)`, `execute(input)`, `resumeAll()`                             | A run                                                         |
 | `disposal.get`, `runs`, `status`                                                                      | The destruction records and where periodic destruction stands |
 
-Options: `subjects`, `tables`, `personSubject`, `representation`, `searchIndex`, `afterPurge`,
+Options: `subjects`, `tables`, `tableNames`, `personSubject`, `representation`, `searchIndex`, `afterPurge`,
 `periodicIntervalMonths` (1–6, default 3), `timeZone`, `texts`, `onEvent`
 (`privacy.notice.published`, `privacy.consent.recorded`, `privacy.retention.saved`,
 `privacy.retention.removed`, `privacy.disposal.finished`; inside the write's transaction).
