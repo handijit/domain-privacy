@@ -194,8 +194,9 @@ const createErasure = ({ data, options, all, get, fail }: Context): Erasure => {
   };
 
   /**
-   * After a row's columns changed outside its store: the folded search text follows them, and the
-   * version moves on, so a form opened before cannot write the old values back.
+   * After a detached row's columns changed outside its store: the folded search text follows them,
+   * and the version moves on, so a form opened before cannot write the old values back. (An
+   * anonymised row's follow in data's `purgeRecord`.)
    */
   const refresh = (table: TableDefinition, id: string): void => {
     if (!table.commonColumns) return;
@@ -251,8 +252,8 @@ const createErasure = ({ data, options, all, get, fail }: Context): Erasure => {
         changes: { detached: columns },
         reason,
       });
+      refresh(table, id);
     }
-    refresh(table, id);
   };
 
   /** The owner's own destruction is taken at its word only once nothing of the row is left. */

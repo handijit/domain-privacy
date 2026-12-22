@@ -6,6 +6,14 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-22
+
+### Changed
+
+- `@handijitcom/data` 2.10 or later: its `purgeRecord` moves an anonymised row's version and search text
+  itself, so this package no longer does (the version went up by two), and its restore names what
+  to destroy again.
+
 ## [1.0.0] - 2026-12-22
 
 First release under the `@handijitcom` scope: previously `@handijit/domain-privacy` 0.1.2,

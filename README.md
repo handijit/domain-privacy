@@ -23,7 +23,7 @@ with who answered for them, retention rules, and the real erasure of a person's 
 ## Requirements
 
 - Node.js 24 or later (`node:sqlite`); in a program, the data process of Electron.
-- Peers: `@handijitcom/data` 2.6 and `@handijitcom/date` 1.3.
+- Peers: `@handijitcom/data` 2.10 and `@handijitcom/date` 1.3.
 
 ```sh
 npm install @handijitcom/domain-privacy @handijitcom/data @handijitcom/date
@@ -158,7 +158,8 @@ run.items[0]?.outcome; // "done"
   (`owner_type`, `owner_id`) are then looked for too. Leave none out.
 - **`searchIndex`.** `remove` and `put` of the program's own index.
 - **`afterPurge`.** What lies outside the database: unused attachment files, a full copy of an
-  encrypted file. Awaited, and called again after a failure, so it must be repeatable.
+  encrypted file (`writeCopy` of engine-kit's `EngineWorld`). Awaited, and called again after a
+  failure, so it must be repeatable.
 - **`representation`.** Who may answer for a child or a person under guardianship.
 - **Merged cards.** Call `consents.moveContact(fromId, toId)` in the merge's transaction. Destroying
   the card that stays destroys the ones merged into it.
@@ -176,7 +177,26 @@ run.items[0]?.outcome; // "done"
   only ("anne").
 - **Undo.** data's undo stack refuses a destroyed row (`UNDO_NOT_POSSIBLE`).
 - **Backups.** A copy taken before the destruction still holds the person, and restoring it brings
-  them back. Rotate old copies out, and destroy again after a restore.
+  them back. Rotate old copies out, and destroy again after a restore: the data host's `onRestored`
+  names every destroyed row, the person's addresses and visits too, so start only the people among
+  them. What holds a record back holds here as well (a debt the old copy still shows): read the run.
+
+  ```ts
+  // An operation the host's `onRestored` calls with its `destroyed`.
+  const people = destroyed.filter(({ table }) => table === "party_contact");
+  if (people.length > 0)
+    void disposal.resume(
+      disposal.start({
+        reason: "request",
+        items: people.map(({ id, anonymized }) => ({
+          subject: "party.contact",
+          id,
+          method: anonymized === null ? "delete" : "anonymize",
+        })),
+      })
+    );
+  ```
+
 - **The journal's reasons.** A sentence the program gave data's journal as a write's `reason` is part
   of its chain and stays. Do not put names in it.
 

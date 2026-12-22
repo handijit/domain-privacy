@@ -760,6 +760,7 @@ describe("a record that is no person", () => {
     for (const group of [
       { action: "delete" },
       { action: "anonymize", values: { words: null } },
+      { action: "detach", values: { words: null }, basis: "VUK 253" },
     ] as const) {
       const clinic = setup({
         patient: {
